@@ -1,7 +1,9 @@
 # Architecture
 
-Stack: **.NET 8 / ASP.NET Core / C# 12**
+`QAForge.Core` contains manual-run state, release-readiness, TestPilot, bug-report, import/template, CI, and portfolio-proof logic.
 
-The repository separates domain logic, delivery/UI surfaces, synthetic fixtures, deterministic validation, and reviewer-facing evidence. The public boundary is deliberately synthetic and local-first.
+`QAForge.Web` exposes minimal ASP.NET Core endpoints and serves the evidence UI.
 
-All projects, test plans, executions, screenshots, defects, CI results, and release decisions are synthetic.
+`QAForge.Tests` is an executable deterministic harness.
+
+TestPilot is an integrated guided execution module inside QAForge. It does not autonomously operate applications or publish releases.

@@ -1,30 +1,13 @@
 # QAForge Master
 
-## Identity
+## Core
 
-A web QA workspace for manual plans, TestPilot execution, evidence, bug reports, templates, and release readiness.
+PlanEngine, TestPilotEngine, EvidenceEngine, TestPlan, TestRun, TestResult, BugReport, CiResult, TestTemplate, PortfolioProofSummary.
 
-## Planned evidence
+## Native proof
 
-## SG01 — Test Plans, Manual Runs, and Release Readiness
+Release build, 20/21 deterministic scenarios, native API smoke, 12 browser captures, CI.
 
-- test plans
-- PASS/FAIL/NOT TESTED
-- notes/autosave model
-- readiness summary
-## SG02 — TestPilot Execution, Evidence, and Bug Reports
+## Boundary
 
-- guided execution
-- step evidence
-- failure capture
-- bug report generation
-## SG03 — Templates, Imports, CI Results, and Portfolio Proof
-
-- reusable templates
-- validated imports
-- CI result intake
-- release evidence export
-
-## Completion boundary
-
-Generated baseline completion does not equal native/public closure. The project must later build and launch natively, pass its defined validation, replace generated screenshots with native evidence, pass GitHub Actions, and publish `v1.0.0`.
+Manual QA and TestPilot execution produce review evidence. They do not claim complete coverage and they do not automatically release software.

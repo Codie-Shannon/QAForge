@@ -1,7 +1,10 @@
 # Limitations
 
-- Generated review baseline only.
-- Native closure is pending.
-- No live customer data or production credentials.
-- No claim that generated screenshots prove live runtime behaviour.
-- All projects, test plans, executions, screenshots, defects, CI results, and release decisions are synthetic.
+- portfolio proof, not a TestRail/Jira replacement;
+- no multi-user server/team workflow;
+- no browser-driving automation;
+- TestPilot is guided execution, not autonomous UI automation;
+- evidence ids are references, not an external blob store;
+- PASS/FAIL totals do not prove adequate coverage;
+- release decisions remain human-reviewed;
+- synthetic data only.

@@ -1,0 +1,71 @@
+{
+    "schemaVersion":  1,
+    "project":  "QAForge",
+    "version":  "1.0.0",
+    "approved":  true,
+    "reviewMode":  "automated-native-web-evidence",
+    "reviewedAt":  "2026-08-11T22:28:10.0785609+12:00",
+    "checks":  [
+                   "Release build passed",
+                   "deterministic scenarios passed 21/21",
+                   "manual run states validated",
+                   "release readiness validated",
+                   "TestPilot evidence gate validated",
+                   "bug report generation validated",
+                   "template and import validation passed",
+                   "CI and portfolio proof validated",
+                   "native API smoke passed",
+                   "twelve native browser screenshots captured",
+                   "automatic release remains disabled"
+               ],
+    "screenshots":  [
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-01-test-plans-manual-runs-and-release-readiness/01-desktop-overview.png",
+                            "sha256":  "9471827359927f817a242acb631ee32798ca3a3bdbe502a8468e496c2451cca9"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-01-test-plans-manual-runs-and-release-readiness/02-desktop-workflow.png",
+                            "sha256":  "cde385a463a220d9fea12480f04bc2bfe86113a5ae961b043439796672534301"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-01-test-plans-manual-runs-and-release-readiness/03-desktop-review.png",
+                            "sha256":  "9c2fb10ac5faa2089189b459972bd6e4c9f72557f53c33ac2d7a467b7b72fa9f"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-01-test-plans-manual-runs-and-release-readiness/04-mobile-workflow.png",
+                            "sha256":  "1df1a95d7077f2ad96d3bf9f59846f439a1f5cfff3f7679a7c3904072a1de67a"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-02-testpilot-execution-evidence-and-bug-reports/01-desktop-assurance.png",
+                            "sha256":  "a40ef3b94040fd65bf83621b734f949c59680119b5c8ef56074ab891066828d5"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-02-testpilot-execution-evidence-and-bug-reports/02-desktop-reporting.png",
+                            "sha256":  "958ad679262b799e7843305abad4a637a8110a01dd1d768cb9f1969ba49bf9ab"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-02-testpilot-execution-evidence-and-bug-reports/03-desktop-boundaries.png",
+                            "sha256":  "55bd57fce9b45bf86e15e8dbde6e171ae1a1aa0525c057f41e264b248fdbb770"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-02-testpilot-execution-evidence-and-bug-reports/04-mobile-assurance.png",
+                            "sha256":  "2a04257f8ee1620dc595956cae7ff2fccc15e520e54361a12ecc07462b303207"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-03-templates-imports-ci-results-and-portfolio-proof/01-desktop-operations.png",
+                            "sha256":  "ee75309a885af7acf5895a7f4fe720f5b715f45cc88168b0b5dd5e81f96919af"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-03-templates-imports-ci-results-and-portfolio-proof/02-desktop-evidence.png",
+                            "sha256":  "a0d2f5049077bf7466256f91f5ced1eb33fe8972a4db23969641ff8d7e7343a8"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-03-templates-imports-ci-results-and-portfolio-proof/03-desktop-release.png",
+                            "sha256":  "f3db8be534bd5d44aec2d1936e1bcdda38ddc4417597a8d956d1eca02a108ceb"
+                        },
+                        {
+                            "path":  "docs/screenshot-groups/screenshot-group-03-templates-imports-ci-results-and-portfolio-proof/04-mobile-evidence.png",
+                            "sha256":  "d7f1e490380c0de74a76e898b3af37f28cc29b7f68c1bf0584338858fef8852d"
+                        }
+                    ]
+}

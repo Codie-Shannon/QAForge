@@ -1,0 +1,88 @@
+{
+    "health":  {
+                   "status":  "Healthy",
+                   "project":  "QAForge",
+                   "version":  "1.0.0",
+                   "mode":  "Synthetic native portfolio environment"
+               },
+    "run":  {
+                "id":  "RUN-D1C3F052",
+                "planId":  "PLAN-1",
+                "startedAt":  "2026-08-11T10:27:53.2012748+00:00",
+                "results":  [
+                                {
+                                    "caseId":  "TC-1",
+                                    "status":  1,
+                                    "notes":  "Synthetic pass",
+                                    "evidenceIds":  [
+                                                        "EV-1"
+                                                    ]
+                                },
+                                {
+                                    "caseId":  "TC-2",
+                                    "status":  2,
+                                    "notes":  "Synthetic export failure",
+                                    "evidenceIds":  [
+                                                        "EV-2"
+                                                    ]
+                                }
+                            ]
+            },
+    "readiness":  {
+                      "state":  "NotReady",
+                      "passed":  1,
+                      "failed":  1,
+                      "blocked":  0,
+                      "notTested":  0,
+                      "evidence":  [
+                                       "passed:1",
+                                       "failed:1",
+                                       "blocked:0",
+                                       "notTested:0"
+                                   ]
+                  },
+    "testPilot":  {
+                      "id":  "TP-842A5C0A",
+                      "caseId":  "TC-2",
+                      "currentStep":  1,
+                      "steps":  [
+                                    {
+                                        "order":  1,
+                                        "action":  "Open export",
+                                        "expected":  "Dialog opens",
+                                        "requiresEvidence":  true
+                                    },
+                                    {
+                                        "order":  2,
+                                        "action":  "Save report",
+                                        "expected":  "File exists",
+                                        "requiresEvidence":  true
+                                    }
+                                ],
+                      "evidenceIds":  [
+                                          "EV-2"
+                                      ],
+                      "state":  "Running"
+                  },
+    "bug":  {
+                "id":  "BUG-EBBEB1AA",
+                "title":  "Export report failed",
+                "severity":  "Medium",
+                "reproduction":  "1. Open export\r\n2. Save report",
+                "evidenceIds":  [
+                                    "EV-2"
+                                ]
+            },
+    "portfolioProof":  {
+                           "state":  "NeedsReview",
+                           "manualCases":  2,
+                           "failedCases":  1,
+                           "evidenceLinks":  2,
+                           "ciState":  "Ready",
+                           "boundaries":  [
+                                              "PASS/FAIL does not prove complete coverage.",
+                                              "Human review remains required for release decisions.",
+                                              "Synthetic portfolio evidence only."
+                                          ]
+                       }
+}

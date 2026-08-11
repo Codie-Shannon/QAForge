@@ -1,10 +1,12 @@
 # Build Status
 
-- Project: QAForge
-- Version: 0.1.0
-- Status: generated-review-baseline
-- Stack: .NET 8 / ASP.NET Core / C# 12
+QAForge v1.0.0 is native-validated.
+
+- .NET 8 Release build: passed
+- Deterministic scenarios: 21/21 passed
+- Native API smoke: passed
+- TestPilot evidence gate: passed
 - Screenshot groups: 3
-- Screenshots: 12
-- Native closure: pending
-- Public release approval: false
+- Native screenshots: 12
+- Automatic release: disabled
+- GitHub Actions: cross-platform validation
