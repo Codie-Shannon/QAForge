@@ -44,3 +44,24 @@ public sealed record CiResult(
     string State,
     int Passed,
     int Failed);
+
+public sealed record ReleaseReadinessSummary(
+    string State,
+    int Passed,
+    int Failed,
+    int Blocked,
+    int NotTested,
+    IReadOnlyList<string> Evidence);
+
+public sealed record TestTemplate(
+    string Id,
+    string Name,
+    IReadOnlyList<TestCase> Cases);
+
+public sealed record PortfolioProofSummary(
+    string State,
+    int ManualCases,
+    int FailedCases,
+    int EvidenceLinks,
+    string CiState,
+    IReadOnlyList<string> Boundaries);
