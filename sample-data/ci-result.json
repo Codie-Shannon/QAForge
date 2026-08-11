@@ -1,0 +1,7 @@
+{
+  "workflow": "validate",
+  "commit": "synthetic0001",
+  "state": "passed",
+  "passed": 12,
+  "failed": 0
+}
