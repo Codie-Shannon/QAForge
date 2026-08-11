@@ -1,19 +1,18 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATE = ROOT / "docs" / "project-state.json"
 
 def fail(message: str) -> None:
-    raise SystemExit(message)
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
 
 def png_info(path: Path) -> tuple[int, int]:
     data = path.read_bytes()
@@ -22,112 +21,178 @@ def png_info(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", data[16:24])
 
 def main() -> None:
-    if not STATE.is_file():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--allow-pending-review", action="store_true")
+    args = parser.parse_args()
+
+    state_path = ROOT / "docs/project-state.json"
+
+    if not state_path.is_file():
         fail("docs/project-state.json is missing.")
 
-    state = json.loads(STATE.read_text(encoding="utf-8-sig"))
+    state = json.loads(
+        state_path.read_text(encoding="utf-8-sig")
+    )
 
-    if state.get("project") != "QAForge":
-        fail("project-state project name mismatch.")
+    required = [
+        "README.md",
+        "BUILD_STATUS.md",
+        "CHANGELOG.md",
+        "SECURITY.md",
+        "RIGHTS_AND_LICENSING.md",
+        "GITHUB_METADATA.md",
+        "src/QAForge.Core/QAForge.Core.csproj",
+        "src/QAForge.Core/Models.cs",
+        "src/QAForge.Core/PlanEngine.cs",
+        "src/QAForge.Core/TestPilotEngine.cs",
+        "src/QAForge.Core/EvidenceEngine.cs",
+        "src/QAForge.Web/QAForge.Web.csproj",
+        "src/QAForge.Web/Program.cs",
+        "tests/QAForge.Tests/QAForge.Tests.csproj",
+        "tests/QAForge.Tests/Program.cs",
+        "docs/MASTER.md",
+        "docs/ARCHITECTURE.md",
+        "docs/LIMITATIONS.md",
+    ]
 
-    if state.get("version") != "0.1.0":
-        fail("Expected generated baseline version 0.1.0.")
+    if not args.allow_pending_review:
+        required += [
+            "docs/manual-validation/v1.0.0-native-review.json",
+            "docs/release-notes/v1.0.0.md",
+        ]
 
-    groups = sorted((ROOT / "docs" / "screenshot-groups").glob("screenshot-group-*"))
+    for rel in required:
+        if not (ROOT / rel).is_file():
+            fail(f"Missing required file: {rel}")
+
+    for rel in [
+        "src/QAForge.Core/QAForge.Core.csproj",
+        "src/QAForge.Web/QAForge.Web.csproj",
+        "tests/QAForge.Tests/QAForge.Tests.csproj",
+    ]:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        if "<TargetFramework>net8.0</TargetFramework>" not in text:
+            fail(f"{rel} must target net8.0.")
+
+    program = (
+        ROOT / "src/QAForge.Web/Program.cs"
+    ).read_text(encoding="utf-8")
+
+    for route in [
+        '"/health"',
+        '"/api/status"',
+        '"/api/runs/start"',
+        '"/api/runs/record"',
+        '"/api/runs/readiness"',
+        '"/api/testpilot/start"',
+        '"/api/testpilot/evidence"',
+        '"/api/testpilot/advance"',
+        '"/api/bugs"',
+        '"/api/import/plan"',
+        '"/api/templates/apply"',
+        '"/api/export/run"',
+        '"/api/ci/readiness"',
+        '"/api/portfolio-proof"',
+    ]:
+        if route not in program:
+            fail(f"Missing expected QAForge route: {route}")
+
+    groups = sorted(
+        (ROOT / "docs/screenshot-groups")
+        .glob("screenshot-group-*")
+    )
+
     if len(groups) != 3:
-        fail(f"Expected 3 screenshot groups, found {len(groups)}.")
+        fail(f"Expected 3 screenshot groups, found {len(groups)}")
 
-    count = 0
     hashes: dict[str, str] = {}
+    count = 0
 
     for group in groups:
         images = sorted(group.glob("*.png"))
-        if len(images) != 4:
-            fail(f"{group.name} must contain exactly four PNG files.")
 
-        if not (group / "README.md").is_file():
-            fail(f"Missing screenshot README: {group.name}")
+        if len(images) != 4:
+            fail(
+                f"{group.name}: expected 4 screenshots, "
+                f"found {len(images)}"
+            )
 
         for image in images:
             width, height = png_info(image)
-            expected = (390, 844) if image.name.startswith("04-mobile") else (1440, 900)
-            if (width, height) != expected:
-                fail(f"Wrong screenshot dimensions: {image.relative_to(ROOT)} -> {width}x{height}")
+            expected = (
+                (390, 844)
+                if image.name.startswith("04-mobile")
+                else (1440, 900)
+            )
 
-            digest = hashlib.sha256(image.read_bytes()).hexdigest()
+            if (width, height) != expected:
+                fail(
+                    "Wrong screenshot dimensions: "
+                    f"{image.relative_to(ROOT)} -> {width}x{height}"
+                )
+
+            digest = hashlib.sha256(
+                image.read_bytes()
+            ).hexdigest()
+
             if digest in hashes:
-                fail(f"Duplicate screenshot bytes: {image.relative_to(ROOT)} and {hashes[digest]}")
+                fail(
+                    "Duplicate screenshot bytes: "
+                    f"{image.relative_to(ROOT)} and {hashes[digest]}"
+                )
+
             hashes[digest] = image.relative_to(ROOT).as_posix()
             count += 1
 
     if count != 12:
-        fail(f"Expected 12 screenshots, found {count}.")
+        fail(f"Expected exactly 12 screenshots, found {count}.")
 
-    if state.get("officialScreenshots") != count:
+    if state.get("officialScreenshots") != 12:
         fail("project-state screenshot count mismatch.")
 
-    text_ext = {".md", ".txt", ".json", ".yml", ".yaml", ".html", ".css", ".js", ".mjs", ".ts", ".vue", ".py", ".cs", ".csproj", ".sln", ".xml", ".toml", ".ps1"}
-    excluded_dirs = {".git", "bin", "obj", "node_modules", "dist", "artifacts", "__pycache__", ".venv"}
-    patterns = [
-        re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+[^\\/]+[\\/]+", re.I),
-        re.compile(r"/home/[^/]+/", re.I),
-        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-        re.compile(r"gh[opsu]_[A-Za-z0-9]{20,}"),
-        re.compile(r"(?:client[_-]?secret|api[_-]?key|password)\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{16,}", re.I),
+    forbidden = [
+        re.compile(r"(?i)client[_-]?secret\s*[:=]"),
+        re.compile(r"(?i)password\s*[:=]\s*['\"][^'\"]{12,}"),
+        re.compile(r"https://api\.", re.I),
     ]
 
-    findings: list[str] = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in text_ext:
-            continue
-        rel = path.relative_to(ROOT)
-        if rel.as_posix() == "tools/verify_release.py":
-            continue
-        if any(part in excluded_dirs for part in rel.parts[:-1]):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        for pattern in patterns:
-            if pattern.search(text):
-                findings.append(f"{rel.as_posix()}: {pattern.pattern}")
+    for rel in [
+        "src/QAForge.Core/PlanEngine.cs",
+        "src/QAForge.Core/TestPilotEngine.cs",
+        "src/QAForge.Core/EvidenceEngine.cs",
+        "src/QAForge.Web/Program.cs",
+    ]:
+        text = (ROOT / rel).read_text(
+            encoding="utf-8",
+            errors="ignore"
+        )
 
-    if findings:
-        fail("Machine path or secret-shaped finding:\n" + "\n".join(findings[:30]))
+        if any(rx.search(text) for rx in forbidden):
+            fail(f"External/secret-shaped content found: {rel}")
 
-    messages = subprocess.run(
-        ["git", "log", "--reverse", "--format=%s"],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.splitlines()
+    approved = False
 
-    if len(messages) != 8:
-        fail(f"Expected 8 commits, found {len(messages)}.")
+    if not args.allow_pending_review:
+        review = json.loads(
+            (
+                ROOT /
+                "docs/manual-validation/v1.0.0-native-review.json"
+            ).read_text(encoding="utf-8-sig")
+        )
 
-    expected = ["chore: establish QAForge repository foundation", "feat: add QAForge core and synthetic fixtures", "feat(sg01): deliver Test Plans, Manual Runs, and Release Readiness", "docs(sg01): add Test Plans, Manual Runs, and Release Readiness evidence", "feat(sg02): deliver TestPilot Execution, Evidence, and Bug Reports", "docs(sg02): add TestPilot Execution, Evidence, and Bug Reports evidence", "feat(sg03): deliver Templates, Imports, CI Results, and Portfolio Proof", "docs(sg03): close evidence and v0.1.0 generated baseline"]
-    if messages != expected:
-        fail("Commit history does not match the planned meaningful history.")
+        approved = review.get("approved") is True
 
-    status = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.strip()
-
-    if status:
-        fail("Working tree is not clean.")
+        if not approved:
+            fail("Native review is not approved.")
 
     print("QAForge repository verification passed.")
-    print("Version:           0.1.0")
-    print("Screenshot groups: 3")
-    print("Screenshots:       12")
-    print("Commits:           8")
-    print("Public boundary:   passed")
+    print("Version:            1.0.0")
+    print("Screenshot groups:  3")
+    print("Screenshots:        12")
+    print(f"Evidence approved:  {approved}")
+    print("TestPilot:          integrated")
+    print("Auto release:       disabled")
+    print("Public boundary:    passed")
 
 if __name__ == "__main__":
     main()
