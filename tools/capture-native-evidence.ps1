@@ -66,7 +66,7 @@ $Process = Start-Process `
         '--urls',
         $BaseUrl
     ) `
-    -WorkingDirectory (Split-Path $Dll -Parent) `
+    -WorkingDirectory (Join-Path $RepoRoot 'src\QAForge.Web') `
     -RedirectStandardOutput $StdOut `
     -RedirectStandardError $StdErr `
     -PassThru
@@ -284,6 +284,16 @@ try {
             $Output = Join-Path `
                 $GroupDir `
                 $Spec.File
+            $CaptureUrl = "$BaseUrl/$($Spec.Page)"
+
+            try { $Route = Invoke-WebRequest -Uri $CaptureUrl -UseBasicParsing -TimeoutSec 10 }
+            catch { throw "Evidence route preflight failed for ${CaptureUrl}: $($_.Exception.Message)" }
+            if ($Route.StatusCode -lt 200 -or $Route.StatusCode -ge 300 -or [string]::IsNullOrWhiteSpace($Route.Content)) {
+                throw "Evidence route preflight returned an invalid response for $CaptureUrl"
+            }
+            if ($Route.Content -match '(?i)404|Not Found|page could not be found|Cannot GET|ERR_CONNECTION') {
+                throw "Evidence route preflight found error-page content for $CaptureUrl"
+            }
 
             Remove-Item `
                 -LiteralPath $Output `
@@ -297,7 +307,7 @@ try {
                 "--user-data-dir=$Profile"
                 "--window-size=$($Spec.Size)"
                 "--screenshot=$Output"
-                "$BaseUrl/$($Spec.Page)"
+                $CaptureUrl
             )
 
             $Capture = Start-Process `
